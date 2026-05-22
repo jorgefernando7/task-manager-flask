@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Meu Projeto</title>
+</head>
+<body>
+
+    <h1>Jota Dev 🚀</h1>
+
+    <form method="POST">
+        <input type="text" name="tarefa" placeholder="Digite uma tarefa">
+        <button type="submit">Adicionar</button>
+    </form>
+
+<h2>Minhas tarefas:</h2>
+
+<ul>
+    {% for tarefa in tarefas %}
+        <li>
+
+            {{ tarefa[1] }}
+
+            <a href="/deletar/{{ tarefa[0] }}">
+                ❌
+            </a>
+
+        </li>
+    {% endfor %}
+</ul>
