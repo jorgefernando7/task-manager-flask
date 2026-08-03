@@ -22,6 +22,29 @@ def criar_tabela():
     )
     """)
 
+    cursor.execute("""
+CREATE TABLE IF NOT EXISTS usuarios (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    usuario TEXT NOT NULL UNIQUE,
+    senha TEXT NOT NULL
+)
+""")
+
+    conexao.commit()
+    conexao.close()
+
+# CRIANDO ADMIN
+
+def criar_admin():
+
+    conexao = conectar_banco()
+    cursor = conexao.cursor()
+
+    cursor.execute("""
+    INSERT OR IGNORE INTO usuarios (usuario, senha)
+    VALUES (?, ?)
+    """, ("admin", "1234"))
+
     conexao.commit()
     conexao.close()
 
@@ -94,8 +117,43 @@ def deletar(id):
 
 criar_tabela()
 
+#ROTA DE LOGIN
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+
+    if request.method == "POST":
+
+        usuario = request.form["usuario"]
+        senha = request.form["senha"]
+
+        conexao = conectar_banco()
+        cursor = conexao.cursor()
+
+        cursor.execute("""
+        SELECT * FROM usuarios
+        WHERE usuario = ?
+        AND senha = ?
+        """, (usuario, senha))
+
+        usuario_encontrado = cursor.fetchone()
+
+        conexao.close()
+
+        if usuario_encontrado:
+            return redirect("/")
+
+        return render_template(
+            "login.html",
+            erro="Usuário ou senha incorretos."
+        )
+
+    return render_template("login.html")
+
 # INICIAR SERVIDOR
+
+criar_tabela()
+criar_admin()
 
 if __name__ == "__main__":
     app.run(debug=True)
-
